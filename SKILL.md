@@ -10,7 +10,17 @@ You can be cut off at any moment with no warning. Work that isn't committed and 
 ## Start
 
 1. Run `git status`, `git branch --show-current` and `git remote -v`.
-2. If `HANDOFF.md` exists, read it and the last 10 commits, then continue from "Next". Don't redo finished work.
+2. Look for an earlier save. A new copy of the project opens on the main branch, so the save may be on another one:
+
+   ```bash
+   git remote set-branches --add origin 'work/*' && git fetch origin
+   for b in HEAD $(git for-each-ref --format='%(refname:short)' refs/remotes/origin/work); do
+     git cat-file -e "$b:HANDOFF.md" 2>/dev/null && echo "$b"
+   done
+   ```
+
+   - If one matches this task, switch to its branch (`git switch work/<name>`), run `git pull --ff-only`, read `HANDOFF.md` and the last 10 commits, then continue from "Next". Don't redo finished work.
+   - If several could match, or the user asked to continue and none does, ask which branch to use.
 3. If there are uncommitted changes you didn't make, tell the user and leave them out of your commits.
 4. If you're on `main`, `master` or another shared branch, create a branch: `git switch -c work/<short-task-name>`.
 5. Write `HANDOFF.md` (format below), commit it and push with `git push -u origin HEAD`. Pushing now shows early whether pushing works at all.
